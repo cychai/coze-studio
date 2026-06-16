@@ -1,0 +1,14 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "51b6bc7a19df917031d084069551e0df8d2d680d",
+  "prompts": {},
+  "humans": {
+    "h_8382efda6b4af5": {
+      "author": "chaichunyan <chaichunyan@bytedance.com>"
+    }
+  },
+  "attestation_metadata": {},
+  "remote_transcripts": {}
+}

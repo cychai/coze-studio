@@ -39,6 +39,10 @@ var noNeedSessionCheckPath = map[string]bool{
 	"/api/passport/web/email/register/v2/": true,
 }
 
+var noNeedSessionCheckPrefix = []string{
+	"/api/web-app/public/",
+}
+
 func SessionAuthMW() app.HandlerFunc {
 	return func(c context.Context, ctx *app.RequestContext) {
 		requestAuthType := ctx.GetInt32(RequestAuthTypeStr)
@@ -47,7 +51,7 @@ func SessionAuthMW() app.HandlerFunc {
 			return
 		}
 
-		if noNeedSessionCheckPath[string(ctx.GetRequest().URI().Path())] {
+		if isNoNeedSessionCheck(string(ctx.GetRequest().URI().Path())) {
 			ctx.Next(c)
 			return
 		}
@@ -73,6 +77,18 @@ func SessionAuthMW() app.HandlerFunc {
 
 		ctx.Next(c)
 	}
+}
+
+func isNoNeedSessionCheck(path string) bool {
+	if noNeedSessionCheckPath[path] {
+		return true
+	}
+	for _, prefix := range noNeedSessionCheckPrefix {
+		if strings.HasPrefix(path, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func AdminAuthMW() app.HandlerFunc {

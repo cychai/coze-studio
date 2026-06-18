@@ -38,6 +38,7 @@ import (
 	"github.com/coze-dev/coze-studio/backend/application/template"
 	"github.com/coze-dev/coze-studio/backend/application/upload"
 	"github.com/coze-dev/coze-studio/backend/application/user"
+	"github.com/coze-dev/coze-studio/backend/application/webapp"
 	"github.com/coze-dev/coze-studio/backend/application/workflow"
 	crossagent "github.com/coze-dev/coze-studio/backend/crossdomain/agent"
 	singleagentImpl "github.com/coze-dev/coze-studio/backend/crossdomain/agent/impl"
@@ -118,6 +119,7 @@ type complexServices struct {
 	appSVC          *app.APPApplicationService
 	searchSVC       *search.SearchApplicationService
 	conversationSVC *conversation.ConversationApplicationService
+	webAppSVC       *webapp.Service
 }
 
 func Init(ctx context.Context) (err error) {
@@ -263,6 +265,11 @@ func initComplexServices(ctx context.Context, p *primaryServices) (*complexServi
 	}
 
 	conversationSVC := conversation.InitService(p.toConversationComponents(singleAgentSVC))
+	webAppSVC := webapp.InitService(&webapp.ServiceComponents{
+		DB:                   p.basicServices.infra.DB,
+		IDGen:                p.basicServices.infra.IDGenSVC,
+		SingleAgentDomainSVC: singleAgentSVC.DomainSVC,
+	})
 
 	return &complexServices{
 		primaryServices: p,
@@ -270,6 +277,7 @@ func initComplexServices(ctx context.Context, p *primaryServices) (*complexServi
 		appSVC:          appSVC,
 		searchSVC:       searchSVC,
 		conversationSVC: conversationSVC,
+		webAppSVC:       webAppSVC,
 	}, nil
 }
 

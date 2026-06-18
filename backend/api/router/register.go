@@ -27,6 +27,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 
+	cozeHandler "github.com/coze-dev/coze-studio/backend/api/handler/coze"
 	coze "github.com/coze-dev/coze-studio/backend/api/router/coze"
 	"github.com/coze-dev/coze-studio/backend/pkg/logs"
 )
@@ -35,7 +36,23 @@ import (
 func GeneratedRegister(r *server.Hertz) {
 	//INSERT_POINT: DO NOT DELETE THIS LINE!
 	coze.Register(r)
+	webAppRegister(r)
 	staticFileRegister(r)
+}
+
+// webAppRegister registers the P0 in-studio anonymous Web App routes.
+func webAppRegister(r *server.Hertz) {
+	r.GET("/app/:slug", cozeHandler.WebAppPage)
+
+	public := r.Group("/api/web-app/public")
+	public.GET("/:slug/config", cozeHandler.WebAppPublicConfig)
+	public.POST("/:slug/conversations", cozeHandler.WebAppConversation)
+	public.POST("/:slug/chat", cozeHandler.WebAppChat)
+	public.POST("/:slug/chat/cancel", cozeHandler.WebAppCancel)
+
+	manage := r.Group("/api/web-app/manage")
+	manage.POST("/publish", cozeHandler.WebAppPublish)
+	manage.POST("/:slug/unpublish", cozeHandler.WebAppUnpublish)
 }
 
 // staticFileRegister registers web page router.

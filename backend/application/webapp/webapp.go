@@ -127,12 +127,12 @@ type PublishRequest struct {
 type ChatRequest struct {
 	Content        string `json:"content"`
 	RequestID      string `json:"request_id"`
-	ConversationID int64  `json:"conversation_id,string"`
+	ConversationID int64  `json:"conversation_id"`
 }
 
 type CancelRequest struct {
-	ChatID         int64 `json:"chat_id,string"`
-	ConversationID int64 `json:"conversation_id,string"`
+	ChatID         int64 `json:"chat_id"`
+	ConversationID int64 `json:"conversation_id"`
 }
 
 type PublicConfig struct {
@@ -145,6 +145,68 @@ type PublicConfig struct {
 	AvatarURL          string `json:"avatar_url"`
 	PrimaryColor       string `json:"primary_color"`
 	RateLimitPerMinute int    `json:"rate_limit_per_minute"`
+}
+
+func (r *ChatRequest) UnmarshalJSON(data []byte) error {
+	var raw struct {
+		Content        string          `json:"content"`
+		RequestID      string          `json:"request_id"`
+		ConversationID json.RawMessage `json:"conversation_id"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	conversationID, err := parseJSONInt64(raw.ConversationID)
+	if err != nil {
+		return fmt.Errorf("conversation_id: %w", err)
+	}
+	r.Content = raw.Content
+	r.RequestID = raw.RequestID
+	r.ConversationID = conversationID
+	return nil
+}
+
+func (r *CancelRequest) UnmarshalJSON(data []byte) error {
+	var raw struct {
+		ChatID         json.RawMessage `json:"chat_id"`
+		ConversationID json.RawMessage `json:"conversation_id"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	chatID, err := parseJSONInt64(raw.ChatID)
+	if err != nil {
+		return fmt.Errorf("chat_id: %w", err)
+	}
+	conversationID, err := parseJSONInt64(raw.ConversationID)
+	if err != nil {
+		return fmt.Errorf("conversation_id: %w", err)
+	}
+	r.ChatID = chatID
+	r.ConversationID = conversationID
+	return nil
+}
+
+func parseJSONInt64(raw json.RawMessage) (int64, error) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0, nil
+	}
+
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return 0, nil
+		}
+		return strconv.ParseInt(s, 10, 64)
+	}
+
+	var n int64
+	if err := json.Unmarshal(raw, &n); err == nil {
+		return n, nil
+	}
+
+	return 0, fmt.Errorf("invalid int64 value %s", string(raw))
 }
 
 func InitService(c *ServiceComponents) *Service {

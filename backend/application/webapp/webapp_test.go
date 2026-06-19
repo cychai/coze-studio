@@ -46,3 +46,23 @@ func TestMemoryRateLimiter(t *testing.T) {
 		t.Fatal("third request should be rejected")
 	}
 }
+
+func TestChatRequestUnmarshalEmptyConversationID(t *testing.T) {
+	var req ChatRequest
+	if err := req.UnmarshalJSON([]byte(`{"content":"hello","request_id":"r1","conversation_id":""}`)); err != nil {
+		t.Fatalf("UnmarshalJSON() error = %v", err)
+	}
+	if req.ConversationID != 0 {
+		t.Fatalf("ConversationID = %d, want 0", req.ConversationID)
+	}
+}
+
+func TestChatRequestUnmarshalStringConversationID(t *testing.T) {
+	var req ChatRequest
+	if err := req.UnmarshalJSON([]byte(`{"content":"hello","conversation_id":"7652654115721314304"}`)); err != nil {
+		t.Fatalf("UnmarshalJSON() error = %v", err)
+	}
+	if req.ConversationID != 7652654115721314304 {
+		t.Fatalf("ConversationID = %d, want 7652654115721314304", req.ConversationID)
+	}
+}

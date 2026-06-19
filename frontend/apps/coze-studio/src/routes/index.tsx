@@ -46,6 +46,7 @@ import {
   ExplorePluginPage,
   ExploreTemplatePage,
   OAuthConsentConfirmPage,
+  WebAppPage,
 } from './async-components';
 
 export const router: ReturnType<typeof createBrowserRouter> =
@@ -70,6 +71,15 @@ export const router: ReturnType<typeof createBrowserRouter> =
     {
       path: '/information/auth/success',
       Component: Redirect,
+      loader: () => ({
+        hasSider: false,
+        requireAuth: false,
+      }),
+    },
+    {
+      path: '/app/:slug',
+      Component: WebAppPage,
+      errorElement: <GlobalError />,
       loader: () => ({
         hasSider: false,
         requireAuth: false,

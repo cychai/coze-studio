@@ -26,6 +26,9 @@ export const LoginPage = lazy(() =>
 // documentation page
 export const Redirect = lazy(() => import('../pages/redirect'));
 
+// Anonymous Web App page
+export const WebAppPage = lazy(() => import('../pages/web-app'));
+
 // Workspace Sidebar Component
 export const spaceSubMenu = lazy(() =>
   import('@coze-foundation/space-ui-adapter').then(exps => ({

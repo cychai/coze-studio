@@ -1,0 +1,210 @@
+.coze-web-app-html,
+.coze-web-app-body {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: #f6f7fb !important;
+}
+
+.coze-web-app-page {
+  --web-app-bg: #f6f7fb;
+  --web-app-panel: #fff;
+  --web-app-text: #1f2937;
+  --web-app-muted: #64748b;
+  --web-app-border: #e5e7eb;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 100vh;
+  padding: 24px 12px;
+  color: var(--web-app-text);
+  background: var(--web-app-bg);
+}
+
+.coze-web-app-chat {
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  background: var(--web-app-panel);
+  border: 1px solid var(--web-app-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgb(15 23 42 / 8%);
+}
+
+.coze-web-app-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--web-app-border);
+}
+
+.coze-web-app-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  font-weight: 700;
+  color: #fff;
+  background: var(--web-app-primary);
+  border-radius: 12px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.coze-web-app-header-text {
+  min-width: 0;
+}
+
+.coze-web-app-title {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coze-web-app-desc {
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--web-app-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coze-web-app-messages {
+  flex: 1;
+  padding: 22px;
+  overflow: auto;
+  background: linear-gradient(180deg, #fff, #fafafa);
+}
+
+.coze-web-app-msg {
+  display: flex;
+  margin: 0 0 16px;
+
+  &.user {
+    justify-content: flex-end;
+  }
+}
+
+.coze-web-app-bubble {
+  max-width: min(720px, 88%);
+  padding: 12px 14px;
+  line-height: 1.7;
+  word-break: break-word;
+  white-space: pre-wrap;
+  background: #fff;
+  border: 1px solid var(--web-app-border);
+  border-radius: 14px;
+
+  .flow-markdown-body {
+    line-height: 1.7;
+    white-space: normal;
+  }
+
+  .flow-markdown-body p {
+    margin: 0.4em 0;
+  }
+}
+
+.coze-web-app-msg.user .coze-web-app-bubble {
+  color: #fff;
+  background: var(--web-app-primary);
+  border-color: var(--web-app-primary);
+}
+
+.coze-web-app-msg.assistant .coze-web-app-bubble {
+  background: #f8fafc;
+}
+
+.coze-web-app-status {
+  min-height: 26px;
+  padding: 0 22px 10px;
+  font-size: 12px;
+  color: var(--web-app-muted);
+}
+
+.coze-web-app-input-bar {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  background: #fff;
+  border-top: 1px solid var(--web-app-border);
+
+  textarea {
+    flex: 1;
+    min-height: 48px;
+    max-height: 140px;
+    padding: 12px;
+    font: inherit;
+    resize: none;
+    border: 1px solid var(--web-app-border);
+    border-radius: 12px;
+    outline: none;
+
+    &:focus {
+      border-color: var(--web-app-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--web-app-primary), transparent 85%);
+    }
+  }
+
+  button {
+    padding: 0 18px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    background: var(--web-app-primary);
+    border: 0;
+    border-radius: 12px;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    &.stop {
+      background: #ef4444;
+    }
+  }
+}
+
+.coze-web-app-debug {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .coze-web-app-page {
+    padding: 0;
+  }
+
+  .coze-web-app-chat {
+    width: 100%;
+    height: 100vh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .coze-web-app-bubble {
+    max-width: 94%;
+  }
+
+  .coze-web-app-debug {
+    display: none;
+  }
+}

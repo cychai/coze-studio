@@ -27,6 +27,7 @@ import { IconCozCheckMarkCircle } from '@coze-arch/coze-design/icons';
 
 import { useProjectPublishStore } from '../store';
 import { ProjectPublishProgress } from '../publish-progress';
+import { WebAppPublishEntry } from './web-app-publish-entry';
 
 export const PublishRecord: FC<{
   projectId: string;
@@ -88,9 +89,10 @@ export const PublishRecord: FC<{
         ) : null}
       </div>
 
-      <div className="rounded-[12px] w-[480px] coz-stroke-primary coz-bg-max border border-solid px-[24px] pt-[16px] m-auto mb-[48px]">
+      <div className="rounded-[12px] w-[480px] coz-stroke-primary coz-bg-max border border-solid px-[24px] pt-[16px] m-auto mb-[16px]">
         <ProjectPublishProgress record={publishRecordDetail} />
       </div>
+      <WebAppPublishEntry projectId={projectId} spaceId={spaceId} />
     </div>
   );
 };

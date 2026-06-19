@@ -66,3 +66,19 @@ func TestChatRequestUnmarshalStringConversationID(t *testing.T) {
 		t.Fatalf("ConversationID = %d, want 7652654115721314304", req.ConversationID)
 	}
 }
+
+func TestPublishRequestUnmarshalStringIDs(t *testing.T) {
+	var req PublishRequest
+	if err := req.UnmarshalJSON([]byte(`{"bot_id":"7652035899139555328","connector_id":"1024","rate_limit_per_minute":"10"}`)); err != nil {
+		t.Fatalf("UnmarshalJSON() error = %v", err)
+	}
+	if req.BotID != 7652035899139555328 {
+		t.Fatalf("BotID = %d, want 7652035899139555328", req.BotID)
+	}
+	if req.ConnectorID != 1024 {
+		t.Fatalf("ConnectorID = %d, want 1024", req.ConnectorID)
+	}
+	if req.RateLimitPerMinute != 10 {
+		t.Fatalf("RateLimitPerMinute = %d, want 10", req.RateLimitPerMinute)
+	}
+}

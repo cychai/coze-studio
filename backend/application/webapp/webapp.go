@@ -76,6 +76,7 @@ type ServiceComponents struct {
 }
 
 type Service struct {
+	db           *gorm.DB
 	configStore  *kvstore.KVStore[PublishConfig]
 	sessionStore *kvstore.KVStore[Session]
 	idgen        idgen.IDGenerator
@@ -147,6 +148,43 @@ type PublicConfig struct {
 	RateLimitPerMinute int    `json:"rate_limit_per_minute"`
 }
 
+func (r *PublishRequest) UnmarshalJSON(data []byte) error {
+	var raw struct {
+		Slug               string          `json:"slug"`
+		BotID              json.RawMessage `json:"bot_id"`
+		ConnectorID        json.RawMessage `json:"connector_id"`
+		Title              string          `json:"title"`
+		Description        string          `json:"description"`
+		WelcomeText        string          `json:"welcome_text"`
+		PrimaryColor       string          `json:"primary_color"`
+		RateLimitPerMinute json.RawMessage `json:"rate_limit_per_minute"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	botID, err := parseJSONInt64(raw.BotID)
+	if err != nil {
+		return fmt.Errorf("bot_id: %w", err)
+	}
+	connectorID, err := parseJSONInt64(raw.ConnectorID)
+	if err != nil {
+		return fmt.Errorf("connector_id: %w", err)
+	}
+	rateLimit, err := parseJSONInt64(raw.RateLimitPerMinute)
+	if err != nil {
+		return fmt.Errorf("rate_limit_per_minute: %w", err)
+	}
+	r.Slug = raw.Slug
+	r.BotID = botID
+	r.ConnectorID = connectorID
+	r.Title = raw.Title
+	r.Description = raw.Description
+	r.WelcomeText = raw.WelcomeText
+	r.PrimaryColor = raw.PrimaryColor
+	r.RateLimitPerMinute = int(rateLimit)
+	return nil
+}
+
 func (r *ChatRequest) UnmarshalJSON(data []byte) error {
 	var raw struct {
 		Content        string          `json:"content"`
@@ -215,6 +253,7 @@ func InitService(c *ServiceComponents) *Service {
 		secret = "coze-studio-web-app-p0-dev-secret"
 	}
 	WebAppSVC = &Service{
+		db:           c.DB,
 		configStore:  kvstore.New[PublishConfig](c.DB),
 		sessionStore: kvstore.New[Session](c.DB),
 		idgen:        c.IDGen,
@@ -244,6 +283,11 @@ func (s *Service) Publish(ctx context.Context, req *PublishRequest, creatorID in
 		return nil, fmt.Errorf("permission denied")
 	}
 	slug := normalizeSlug(req.Slug)
+	if slug == "" {
+		if existing, err := s.findByBotID(ctx, req.BotID); err == nil && existing != nil {
+			slug = existing.Slug
+		}
+	}
 	if slug == "" {
 		slug = fmt.Sprintf("bot-%d", req.BotID)
 	}
@@ -275,6 +319,35 @@ func (s *Service) Publish(ctx context.Context, req *PublishRequest, creatorID in
 		return nil, err
 	}
 	return cfg, nil
+}
+
+func (s *Service) findByBotID(ctx context.Context, botID int64) (*PublishConfig, error) {
+	if s.db == nil {
+		return nil, nil
+	}
+	rows, err := s.db.WithContext(ctx).Raw(
+		"SELECT `value_data` FROM `kv_entries` WHERE `namespace` = ?",
+		publishNamespace,
+	).Rows()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var value []byte
+		if err := rows.Scan(&value); err != nil {
+			return nil, err
+		}
+		var cfg PublishConfig
+		if err := json.Unmarshal(value, &cfg); err != nil {
+			continue
+		}
+		if cfg.BotID == botID && cfg.Slug != "" {
+			return &cfg, nil
+		}
+	}
+	return nil, rows.Err()
 }
 
 func (s *Service) Unpublish(ctx context.Context, slug string, uid int64) (*PublishConfig, error) {
